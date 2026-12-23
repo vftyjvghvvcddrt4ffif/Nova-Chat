@@ -1,0 +1,276 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nova</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/socket.io/socket.io.js"></script><script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{--bg:#07050f;--p:#ff2bd6;--c:#20f0ff;--v:#7a5cff;--tx:#efeaff;--mut:#8f86b8}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:Vazirmatn,system-ui,sans-serif}
+#bg{position:fixed;inset:0;z-index:0}#app{position:relative;z-index:1;height:100%;display:flex;align-items:center;justify-content:center}
+.glass{background:var(--glass,rgba(14,9,30,.72));backdrop-filter:blur(14px);border:1px solid rgba(122,92,255,.45);box-shadow:0 0 28px rgba(122,92,255,.25),inset 0 0 18px rgba(32,240,255,.06)}
+.box{width:min(92vw,380px);padding:28px;border-radius:22px}
+h1{margin:0 0 4px;font-weight:800;font-size:44px;color:#fff;text-shadow:0 0 12px var(--p),0 0 34px var(--v)}
+input{width:100%;padding:12px 14px;margin:6px 0;border-radius:12px;border:1px solid #3a2f6b;background:var(--inp,#0c0820);color:var(--tx);font:inherit;outline:0}
+input:focus{border-color:var(--c);box-shadow:0 0 12px rgba(32,240,255,.4)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px;color:#fff;background:linear-gradient(135deg,var(--p),var(--v));box-shadow:0 0 16px rgba(255,43,214,.45)}
+button.alt{background:transparent;border:1px solid var(--c);color:var(--c);box-shadow:none}button.no{background:#3a1030;border:1px solid var(--p);box-shadow:none}
+button.full{width:100%;margin-top:8px}.mut{color:var(--mut);font-size:13px}.err{color:#ff7a9a;font-size:13px;min-height:18px}
+#main{display:none;width:min(1000px,100vw);height:min(94vh,100%);border-radius:22px;overflow:hidden}
+#main{grid-template-columns:300px 1fr}#side{border-inline-end:1px solid #2c2358;display:flex;flex-direction:column;min-height:0}
+.top{padding:14px;border-bottom:1px solid #2c2358}.list{overflow:auto;flex:1}
+.row{padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:center}.row:hover,.row.on{background:rgba(122,92,255,.18)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--v),var(--c));font-weight:800}
+.tick{color:var(--c);text-shadow:0 0 8px var(--c)}.star{color:#ffd84a;text-shadow:0 0 8px #ffb800}
+#chat{display:flex;flex-direction:column;min-height:0}#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:14px;background:var(--bub,#1a1340);white-space:pre-wrap;word-break:break-word}
+.m.me{align-self:flex-start;background:linear-gradient(135deg,var(--v),var(--p))}.acts{display:flex;gap:8px;margin-top:8px}
+.bar{display:flex;gap:8px;padding:10px;border-top:1px solid #2c2358}.tabs{display:flex;gap:8px;margin-top:10px}
+#chat{position:relative}.st{font-size:56px;background:none!important;padding:0}.m img{max-width:220px;border-radius:10px;display:block}.m audio{max-width:220px}.m video{max-width:240px;border-radius:12px}
+.st.pro{text-shadow:0 0 14px var(--p),0 0 28px var(--c)}@media(prefers-reduced-motion:no-preference){.st.pro{animation:fl 2s ease-in-out infinite}}@keyframes fl{50%{transform:translateY(-6px) scale(1.08)}}
+#pan{display:none;position:absolute;bottom:62px;inset-inline:10px;max-height:240px;overflow:auto;padding:10px;border-radius:14px;z-index:3}
+.sk{font-size:30px;cursor:pointer;display:inline-block;margin:4px;position:relative}.sk i{position:absolute;font-size:14px;inset-inline-end:-4px;bottom:-2px}.sk.pro{text-shadow:0 0 10px var(--p)}
+#gg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#gg img{width:100%;border-radius:8px;cursor:pointer}
+#stories{display:flex;gap:8px;margin-top:10px;overflow:auto;align-items:center}.ring{outline:2px solid var(--p);outline-offset:2px;cursor:pointer;flex:none}
+#sv{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;color:#fff;font-size:26px;cursor:pointer}
+#ad{display:none;position:fixed;z-index:8;inset-inline:0;margin:auto;top:20vh;height:fit-content}#adx{position:absolute;top:8px;inset-inline-start:8px;width:34px;height:34px;padding:0;border-radius:50%}
+select{width:100%;padding:8px;border-radius:10px;background:var(--inp,#0c0820);color:var(--tx);border:1px solid #3a2f6b;font:inherit}
+#prof,#opanel,#set{inset-inline:0;margin:auto;top:12vh;height:fit-content}
+.gold{border:1px solid transparent!important;background:linear-gradient(#0e091e,#0e091e) padding-box,linear-gradient(135deg,#ffd84a,#ff2bd6,#20f0ff,#ffd84a) border-box!important;box-shadow:0 0 26px rgba(255,216,74,.35)}
+button.gold{background:linear-gradient(135deg,#ffd84a,#ff2bd6)!important;color:#150b2a;font-weight:800;text-shadow:0 0 6px #fff8}
+@media(prefers-reduced-motion:no-preference){button.gold{animation:gl 5s linear infinite}}@keyframes gl{to{filter:hue-rotate(360deg)}}
+#set{position:absolute;z-index:7;max-height:86vh;overflow:auto}#set select{margin-top:8px}
+html[data-size=s] .m:not(.st){font-size:13px}html[data-size=l] .m:not(.st){font-size:19px}html[data-font=sys] body{font-family:system-ui,sans-serif}
+html[data-shape=sharp] .m{border-radius:3px}html[data-shape=round] .m{border-radius:22px}
+html[data-shape=tg] .m{border-radius:16px 16px 16px 4px}html[data-shape=tg] .m.me{border-radius:16px 16px 4px 16px}
+#rxp{display:none;position:fixed;z-index:9;gap:6px;padding:6px 10px;border-radius:20px;background:var(--glass);border:1px solid var(--v);flex-wrap:wrap;max-width:262px}#rxp b{font-size:22px;cursor:pointer;position:relative;font-weight:400}#rxp i{position:absolute;font-size:10px;inset-inline-end:-2px;bottom:-2px;font-style:normal}
+.rxb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:12px}.rxb:empty{display:none}.rxb span{background:rgba(255,255,255,.14);padding:1px 8px;border-radius:12px}
+.bt{display:inline-block;vertical-align:-.18em;width:1.05em;height:1.05em}
+#bar{flex-wrap:wrap}#bar::after{content:'';order:8;flex-basis:100%;margin-top:-8px}#bar #tx{order:9;flex:1;width:auto;min-width:0;margin:0}#bar #snd{order:10}#pan{bottom:120px}#login{max-height:96vh;overflow:auto}
+#back{display:none}@media(max-width:700px){#main{display:none;grid-template-columns:1fr}#side.hide{display:none}#chat.hide{display:none}#back{display:inline-block}}
+</style></head><body><canvas id="bg"></canvas>
+<div id="app">
+ <div class="glass box" id="login"><h1>Nova</h1><div class="mut">پیام‌رسان سریع و نئونی</div>
+  <input id="ph" style="display:none" dir="ltr" placeholder="شماره ۱۱ رقمی  09123456789" inputmode="tel">
+  <input id="cd" dir="ltr" placeholder="کد تایید" style="display:none" inputmode="numeric">
+  <button class="full" id="go" style="display:none">دریافت کد</button><button class="full alt" id="lcancel" style="display:none">انصراف</button><div class="err" id="le"></div>
+  <button class="full" id="tgb">✈️ ورود / ثبت‌نام با تلگرام</button><div class="mut" id="tgn" style="margin-top:6px"></div><div class="mut" id="ghint" style="display:none;margin-top:10px">✨ پیشنهاد ما: ورود با اکانت گوگل سریع‌تر و امن‌تر است.</div><div id="gbtn" style="display:flex;justify-content:center;margin-top:6px"></div><button class="full alt" id="proh">⭐ ورود پرمیوم</button><div class="mut" id="pron" style="display:none;line-height:1.9;margin-top:6px">پرمیوم روی حساب ثبت‌شده فعال می‌شود: اول با تلگرام یا اکانت گوگل ثبت‌نام کن، بعد به آیدی <b>4455</b> (Nova) پیام بده تا پرمیوم را بخری و نام کاربری و پسورتش را بگیری.</div><button class="full alt" id="guest">👤 ورود مهمان (۱ ساعت)</button><button class="full alt" id="trs">🆔 ورود با یوزرنیم (۳ روز)</button><div id="trb" style="display:none"><input id="trp" dir="ltr" inputmode="tel" placeholder="09123456789"><input id="tru" dir="ltr" placeholder="username"><button class="full" id="trg">ورود</button></div><button class="full alt" id="oshow">ورود مالک</button><div id="obox" style="display:none"><input id="ou" dir="ltr" placeholder="نام کاربری مالک" autocomplete="username"><input id="op" type="password" dir="ltr" placeholder="رمز مالک" autocomplete="current-password"><button class="full" id="ogo">ورود</button></div></div>
+ <div class="glass" id="main" style="display:none">
+  <div id="side"><div class="top"><button class="gold" id="obtn" style="display:none;margin-bottom:8px;width:100%">✦ ＋ پنل مالک ✦</button><select id="acc"></select><div class="tabs"><button class="alt" id="setb">⚙️</button><button class="alt" id="addacc">➕ حساب جدید</button><button class="no" id="logout">خروج</button></div><div style="margin-top:10px"><b id="myname"></b> <span class="mut" id="myid"></span></div><div id="stories"></div>
+   <div class="tabs"><button class="alt" id="find">🔎 پیدا کردن دوستان</button><button class="alt" id="newchat">گفتگوی جدید</button><button id="prem">⭐ پرمیوم</button></div><div class="tabs"><button class="alt" id="mkc">📣 ساخت کانال</button><button class="alt" id="mkg">👥 ساخت گروه</button></div></div><div class="list" id="list"></div></div>
+  <div id="chat" class="hide"><div class="top"><button class="alt" id="back">‹</button> <b id="peer"></b> <button class="alt" id="blk" style="display:none;float:left"></button></div>
+   <div id="msgs"></div><div id="pan" class="glass"></div><div class="bar" id="bar"><button class="alt" id="att">📎</button><button class="alt" id="camb">📷</button><button class="alt" id="mic">🎤</button><button class="alt" id="vnb">🎥</button><input type="file" id="fi" accept="image/*,video/*" hidden><button class="alt" id="stk">😀</button><button class="alt" id="gifb">GIF</button><input id="tx" dir="auto" placeholder="پیام..."><button id="snd">ارسال</button></div></div></div>
+ <div class="glass box" id="ad"><button class="no" id="adx" aria-label="بستن">✕</button><h1 style="font-size:30px">⭐ Nova Premium</h1><div id="adt" class="mut" style="line-height:1.9">بدون تبلیغ • سرعت بیشتر • استیکر و GIF ویژه • بیش از ۵ استوری • بلاک آزاد (خودت هنوز می‌توانی پیام بدهی)</div><button class="full" id="adbuy">خرید پرمیوم از Nova</button></div><div class="glass box" id="prof" style="display:none;position:absolute;z-index:6"></div>
+ <div class="glass box gold" id="opanel" style="display:none;position:absolute;z-index:7;max-height:88vh;overflow:auto"><h1 style="font-size:28px">👑 پنل مالک</h1>
+  <div class="mut">ساخت حساب با شماره (فقط برای مالک)</div><input id="ap" dir="ltr" inputmode="tel" placeholder="شماره ۱۱ رقمی"><input id="an" placeholder="نام (اختیاری)">
+  <select id="apl"><option value="">حساب عادی</option><option value="1m">پرمیوم ۱ ماه</option><option value="2m">پرمیوم ۲ ماه</option><option value="3m">پرمیوم ۳ ماه</option><option value="unlimited">پرمیوم نامحدود</option></select>
+  <button class="full gold" id="amk">✦ ساخت حساب</button><div class="mut" id="amr"></div><hr style="border-color:#2c2358"><button class="full alt" id="oclose">بستن</button></div><div class="glass box" id="set" style="display:none"><h1 style="font-size:26px">⚙️ تنظیمات</h1>
+  <div class="mut">یوزرنیم (مثل تلگرام؛ دیگران با آن پیدایت می‌کنند)</div><div style="display:flex;gap:6px" dir="ltr"><input id="su" placeholder="@username"><button id="sus">ذخیره</button></div><div class="err" id="sue"></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="sh" style="width:auto"><span id="shs">مخفی کردن</span></label>
+  <div class="mut" style="font-size:12px">وقتی فعال باشد، شماره یا ایمیل شما در پیام‌های ربات ادمین و پنل مالک نشان داده نمی‌شود؛ فقط یوزرنیم‌تان دیده می‌شود.</div>
+  <div class="mut" style="margin-top:12px">ظاهر</div>
+  <select id="sth"></select>
+  <select id="ssz"><option value="s">متن پیام: کوچک</option><option value="m">متن پیام: متوسط</option><option value="l">متن پیام: بزرگ</option></select>
+  <select id="ssh"><option value="">شکل پیام: پیش‌فرض</option><option value="sharp">گوشه‌ی تیز</option><option value="round">گوشه‌ی کند (گرد)</option><option value="tg">مثل تلگرام</option></select>
+  <select id="sfo"><option value="">فونت وزیرمتن</option><option value="sys">فونت سیستم</option></select>
+  <div class="mut" style="margin-top:14px">اطلاعات سازنده</div><div style="margin-top:4px;font-weight:800" dir="ltr">Hosein.tak</div><button class="full" id="scr">💬 پیام به سازنده (پیوی Nova)</button><button class="full alt" id="scl">بستن</button></div><div id="cam" style="display:none;position:fixed;inset:0;z-index:7;background:#000;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
+ <video id="cv" playsinline muted style="display:none"></video><canvas id="cc" style="max-width:100%;max-height:66vh;border-radius:12px"></canvas>
+ <div id="cfl" style="display:flex;gap:6px;overflow:auto;max-width:100%;padding:0 8px"></div>
+ <div style="display:flex;gap:12px;align-items:center"><button class="alt" id="cflip">🔄</button><button id="ccap" style="width:64px;height:64px;border-radius:50%">⚪</button><button id="csend" style="display:none">✅ ارسال</button><button class="alt" id="cretry" style="display:none">↩️ دوباره</button><button class="no" id="cx">✕</button></div></div><div id="ownp" style="display:none;position:fixed;inset:0;z-index:7;background:#000;overflow:auto;padding-top:env(safe-area-inset-top,0px)">
+ <button id="ownb" aria-label="بازگشت" style="position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:46px;height:46px;border-radius:50%;background:#1c1c1e;box-shadow:none;padding:0;font-size:22px">←</button>
+ <div style="max-width:520px;margin:0 auto;padding:64px 16px 28px;text-align:center">
+  <div style="width:168px;height:168px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:84px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--v),var(--c));text-shadow:0 0 18px var(--p)">N</div>
+  <div style="margin-top:22px;font-size:30px;font-weight:800;color:#fff">Nova <span id="otick"></span></div>
+  <div style="margin-top:4px;color:#8e8e93;font-size:16px">مالک و سازنده‌ی Nova</div>
+  <button id="ownmsg" style="margin-top:26px;width:100%;padding:18px 10px;border-radius:24px;background:#1c1c1e;box-shadow:none;font-weight:800;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="font-size:26px">💬</span>پیام</button>
+  <div style="margin-top:16px;padding:18px 20px;border-radius:24px;background:#1c1c1e;text-align:start"><div style="font-size:21px;color:#fff" dir="ltr" style="text-align:right">+4455</div><div style="color:#8e8e93;font-size:14px;margin-top:4px">شماره تلفن</div></div>
+ </div></div><div id="rxp"></div><div id="sv"></div>
+ <div class="glass box" id="pm" style="display:none;position:absolute"><h1 style="font-size:30px">⭐ پرمیوم</h1>
+  <div class="mut">نام کاربری و پسورتی که خریده‌ای را وارد کن. Nova آن را بررسی و تایید می‌کند.</div><button class="full alt" id="pbuy">هنوز نخریده‌ای؟ پیام به Nova (4455)</button><hr style="border-color:#2c2358"><div class="mut">پرداخت کردی؟ عکس فیش را بفرست</div><select id="rpl"><option value="1m">۱ ماه</option><option value="2m">۲ ماه</option><option value="3m">۳ ماه</option><option value="unlimited">نامحدود</option></select><input type="file" id="rf" accept="image/*" hidden><button class="full" id="rbtn">🧾 ارسال فیش پرداخت</button>
+  <input id="pu" dir="ltr" placeholder="نام کاربری"><input id="pp" dir="ltr" placeholder="پسورت">
+  <button class="full" id="psend">ارسال برای تایید</button><button class="full alt" id="pclose">بستن</button><div class="err" id="pe"></div>
+  <div id="ownbox" style="display:none"><hr style="border-color:#2c2358"><div class="mut">ساخت اکانت پرمیوم (مالک)</div>
+   <div dir="ltr" style="display:flex;gap:6px;align-items:center"><span class="mut">iuei</span><input id="nu" placeholder="بقیه‌ی نام کاربری"></div><div dir="ltr" style="display:flex;gap:6px;align-items:center"><span class="mut">h199</span><input id="np" placeholder="بقیه‌ی پسورت"></div><div class="tabs" style="flex-wrap:wrap"><button class="alt" data-p="1m">۱ ماه</button><button class="alt" data-p="2m">۲ ماه</button><button class="alt" data-p="3m">۳ ماه</button><button class="alt" data-p="unlimited">نامحدود</button></div>
+   <hr style="border-color:#2c2358"><div class="mut">بررسی حساب کاربر</div><input id="au" inputmode="numeric" placeholder="آی‌دی عددی"><button class="full alt" id="ago">بررسی</button><div id="ainfo" class="mut" style="white-space:pre-wrap"></div><div id="aact" class="tabs" style="flex-wrap:wrap"></div><button class="full alt" id="bkp">⬇ دانلود بک‌آپ (۳۰ روز)</button><pre id="newacc" dir="ltr" style="user-select:all;color:var(--c)"></pre></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let S,ME,peer=null;
+// ---- 3D neon background
+(()=>{const c=$('bg'),r=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,1,.1,100);cam.position.z=7;
+const mk=(g,col)=>new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:.55}));
+const k=mk(new THREE.TorusKnotGeometry(1.6,.45,140,18),0xff2bd6),t=mk(new THREE.IcosahedronGeometry(3.6,1),0x20f0ff);t.material.opacity=.18;sc.add(k,t);
+const pts=new THREE.BufferGeometry(),a=new Float32Array(900);for(let i=0;i<900;i++)a[i]=(Math.random()-.5)*22;pts.setAttribute('position',new THREE.BufferAttribute(a,3));
+const P=new THREE.Points(pts,new THREE.PointsMaterial({color:0x7a5cff,size:.05}));sc.add(P);
+window.setBg=(a,b,c)=>{k.material.color.set(a);t.material.color.set(b);P.material.color.set(c)};const rs=()=>{r.setSize(innerWidth,innerHeight);r.setPixelRatio(Math.min(devicePixelRatio,2));cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};rs();addEventListener('resize',rs);
+const mm=matchMedia('(prefers-reduced-motion: reduce)').matches;let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+(function L(){if(!mm){k.rotation.x+=.003;k.rotation.y+=.004;t.rotation.y-=.0015;P.rotation.y+=.0006}cam.position.x+=(mx*2-cam.position.x)*.03;cam.position.y+=(-my*2-cam.position.y)*.03;cam.lookAt(0,0,0);r.render(sc,cam);requestAnimationFrame(L)})()})();
+// ---- accounts / auth
+let accs=JSON.parse(localStorage.na||'[]'),cur=localStorage.nt||null,adShown=false;
+if(cur&&!accs.length)accs=[{token:cur}];const saveAccs=()=>localStorage.na=JSON.stringify(accs);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...(cur?{Authorization:'Bearer '+cur}:{})},body:JSON.stringify(b)}).then(async r=>{const j=await r.json();if(!r.ok)throw j.error;return j});
+let step=0;const resetLogin=()=>{step=0;$('ph').value=$('cd').value='';$('cd').style.display='none';$('cd').type='text';$('cd').placeholder='کد تایید';$('go').textContent='دریافت کد';$('le').textContent=''};
+$('go').onclick=async()=>{$('le').textContent='';try{
+ if(!step){const o=await post('/api/otp',{phone:$('ph').value});step=1;$('cd').style.display='block';if(o.owner){$('cd').type='password';$('cd').placeholder='رمز مالک'}$('go').textContent='ورود'}
+ else{const j=await post('/api/login',{phone:$('ph').value,code:$('cd').value});resetLogin();start(j.token)}}catch(e){$('le').textContent=e}};
+$('addacc').onclick=()=>{resetLogin();$('main').style.display='none';$('login').style.display='block';$('lcancel').style.display='block'};
+$('lcancel').onclick=()=>{$('login').style.display='none';$('main').style.display='grid'};
+const dropAcc=t=>{accs=accs.filter(a=>a.token!==t);saveAccs();if(accs.length)start(accs[0].token);else{localStorage.removeItem('nt');location.reload()}};
+$('logout').onclick=()=>dropAcc(cur);$('acc').onchange=()=>start($('acc').value);
+fetch('/api/config').then(r=>r.json()).then(c=>{const googleClientId=c.googleClientId;if(c.sms){$('ph').style.display='';$('go').style.display=''}if(!c.tg)$('tgb').style.display='none';if(!googleClientId)return;$('ghint').style.display='block';const i=setInterval(()=>{if(!window.google)return;clearInterval(i);
+ google.accounts.id.initialize({client_id:googleClientId,callback:async x=>{try{start((await post('/api/google',{credential:x.credential})).token)}catch(e){$('le').textContent=e}}});
+ google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'continue_with'})},200)});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TICK='<svg class="bt" viewBox="0 0 24 24" role="img" aria-label="تایید‌شده"><path fill="#2ea6ff" d="M12 1.8l2.4 1.7 2.9-.1 1 2.8 2.4 1.7-.9 2.8.9 2.8-2.4 1.7-1 2.8-2.9-.1L12 22.2l-2.4-1.7-2.9.1-1-2.8-2.4-1.7.9-2.8-.9-2.8 2.4-1.7 1-2.8 2.9.1z"/><path fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.4-6"/></svg>';
+const nm=u=>esc(u.name)+(u.verified?' '+TICK:'')+(u.premium?' <span class="star">★</span>':'');
+const FREE=['😀','😂','😍','👍','🔥','🎉','😎','❤️'],PRO=['🤩','🦄','👑','💎','🚀','🌈','⚡','🧿','🪐','🎆','🥳','😈','👽','🤖','🐉','🌟','💥','🍀','🎸','🏆'];
+function showAd(t){if(ME&&ME.premium)return;if(t)$('adt').textContent=t;$('ad').style.display='block'}
+$('adx').onclick=()=>$('ad').style.display='none';
+const buy=()=>{$('ad').style.display='none';$('pm').style.display='none';openChat(4455,'Nova')};$('adbuy').onclick=buy;$('pbuy').onclick=buy;
+function start(t){cur=t;localStorage.nt=t;if(!accs.some(a=>a.token===t)){accs.push({token:t});saveAccs()}
+ if(S)S.close();peer=null;ME=null;$('msgs').innerHTML='';$('chat').classList.add('hide');$('side').classList.remove('hide');$('pan').style.display='none';
+ S=io({auth:{token:t},forceNew:true});S.on('connect_error',()=>dropAcc(t));S.on('expired',()=>{alert('مهلت این حساب تمام شد. با تلگرام یا گوگل ثبت‌نام کن.');dropAcc(t)});S.on('banned',()=>{alert('حساب شما مسدود شده است');dropAcc(t)});S.on('reacts',({mid,list})=>{const el=document.querySelector(`[data-id="${mid}"] .rxb`);if(el)drawRx(el,list)});
+ S.on('me',u=>{ME=u;const a=accs.find(x=>x.token===t);if(a){a.name=u.name;a.id=u.id;saveAccs()}
+  $('login').style.display='none';$('lcancel').style.display='none';$('main').style.display='grid';
+  $('acc').innerHTML=accs.map(x=>`<option value="${x.token}" ${x.token===t?'selected':''}>${esc(x.name||'حساب')} (${x.id||''})</option>`).join('');
+  $('myname').innerHTML=nm(u);$('myid').textContent='ID: '+u.id;$('ownbox').style.display=u.id===4455?'block':'none';$('obtn').style.display=u.id===4455?'block':'none';
+  applyPrefs();loadChats();loadStories();if(!peer&&innerWidth>700)openChat(u.id,'پیام‌های ذخیره‌شده');if(u.premium)$('ad').style.display='none';else if(!adShown){adShown=true;showAd()}});
+ S.on('msg',m=>{if(peer&&(m.a===peer||m.b===peer))add(m);loadChats()});
+ S.on('reqdone',({reqId,status})=>document.querySelectorAll(`[data-r="${reqId}"]`).forEach(e=>e.innerHTML='<span class="mut">'+({approved:'✅ تایید شد',banned:'🚫 بن شد',ignored:'نادیده گرفته شد'}[status]||'❌ رد شد')+'</span>'))}
+const PEERS={};
+function loadChats(){S.emit('chats',l=>{l.forEach(u=>PEERS[u.id]=u);$('list').innerHTML=l.map(u=>`<div class="row ${u.id===peer?'on':''}" data-id="${u.id}" data-n="${esc(u.name)}"><div class="av">${u.saved?'🔖':u.kind==='group'?'👥':u.kind==='channel'?'📣':esc(u.name[0])}</div><div>${nm(u)}<div class="mut">ID ${u.id}</div></div></div>`).join('');
+ document.querySelectorAll('.row').forEach(r=>r.onclick=()=>openChat(+r.dataset.id,r.dataset.n))})}
+function openChat(id,n){peer=id;$('peer').textContent=n+'  ('+id+')';$('msgs').innerHTML='';$('pan').style.display='none';$('chat').classList.remove('hide');$('side').classList.add('hide');
+ {const pe=PEERS[id];$('bar').style.display=((id===2000&&ME.id!==4455)||(pe&&pe.kind==='channel'&&pe.owner!==ME.id))?'none':'flex'}S.emit('history',id,h=>h.forEach(add));loadChats();
+ const nb=[4455,1000,2000,ME.id].includes(id)||!!(PEERS[id]&&PEERS[id].kind);$('blk').style.display=nb?'none':'inline-block';if(!nb)S.emit('blockstate',id,r=>setBlk(r.blocked))}
+function setBlk(b){$('blk').dataset.b=b?1:0;$('blk').textContent=b?'آنبلاک':'🚫 بلاک'}
+$('blk').onclick=()=>{const on=$('blk').dataset.b!=='1';S.emit('block',{peer,on},r=>r.error?alert(r.error):setBlk(r.on))};
+$('back').onclick=()=>{$('chat').classList.add('hide');$('side').classList.remove('hide');peer=null};
+function add(m){const d=document.createElement('div'),p=m.payload,me=m.a===ME.id;d.dir='auto';d.className='m'+(me?' me':'');
+ if(p&&p.kind==='sticker'){d.className+=' st'+(PRO.includes(p.v)?' pro':'');d.textContent=p.v}
+ else if(p&&p.kind==='media'){d.append(mediaEl(p))}else if(p&&p.kind==='gif'){const i=new Image();i.src=p.v;d.append(i)}
+ else{d.textContent=m.text;if(p&&p.auto)d.style.borderInlineStart='3px solid var(--c)';if(p&&p.support)d.textContent='🛟 پشتیبانی Nova:\n'+m.text;
+  if(p&&p.banId&&ME.id===4455){const a=document.createElement('div');a.className='acts';a.dataset.r='b'+p.banId;a.innerHTML='<button class="no" data-b="1">🚫 بن</button><button class="alt" data-b="0">نادیده</button>';
+   a.querySelectorAll('button').forEach(b=>b.onclick=()=>S.emit('ban',{id:p.banId,ban:b.dataset.b==='1'},r=>r&&r.error&&alert(r.error)));d.append(a)}
+  if(p&&p.downId&&ME.id===4455){const a=document.createElement('div');a.className='acts';a.innerHTML='<button data-d="1">↩️ برگشت به عادی</button><button class="alt" data-d="0">نادیده</button>';
+   a.querySelectorAll('button').forEach(b=>b.onclick=()=>b.dataset.d==='1'?S.emit('admin_set',{id:p.downId,act:'downgrade'},r=>a.textContent=r.ok?'↩️ به حالت عادی برگشت':'ناموفق'):a.remove());d.append(a)}
+  if(p&&p.rcptId&&ME.id===4455){const a=document.createElement('div');a.className='acts';a.dataset.r='r'+p.rcptId;a.innerHTML='<button data-k="1">✅ تایید فیش</button><button class="no" data-k="0">❌ رد</button>';
+   a.querySelectorAll('button').forEach(b=>b.onclick=()=>S.emit('receipt_decide',{id:p.rcptId,ok:b.dataset.k==='1'},r=>r&&r.error&&alert(r.error)));d.append(a)}
+  if(p&&p.reqId&&ME.id===4455){const a=document.createElement('div');a.className='acts';a.dataset.r=p.reqId;
+   a.innerHTML='<button data-ok="1">✅ تایید</button><button class="no" data-ok="0">❌ رد</button>';
+   a.querySelectorAll('button').forEach(b=>b.onclick=()=>S.emit('decide',{reqId:p.reqId,ok:b.dataset.ok==='1'},r=>r&&r.error&&alert(r.error)));const rv=document.createElement('button');rv.className='alt';rv.textContent='👁 نمایش';rv.onclick=()=>S.emit('reveal',p.reqId,c=>{rv.textContent=c?'👤 '+c.username+' | 🔑 '+c.password:'—'});a.append(rv);d.append(a)}}
+ if(!me&&m.sname){const l=document.createElement('div');l.className='mut';l.style.fontSize='12px';l.textContent=m.sname;d.prepend(l)}
+ d.dataset.id=m.id;const rb=document.createElement('div');rb.className='rxb';d.append(rb);drawRx(rb,m.rx||[]);d.ondblclick=()=>pickRx(m.id,d);d.oncontextmenu=e=>{e.preventDefault();pickRx(m.id,d)};
+ $('msgs').append(d);$('msgs').scrollTop=1e9}
+const sendMsg=()=>{const t=$('tx').value.trim();if(!t)return;if(!peer)return alert('اول یک گفتگو را از لیست انتخاب کن');S.emit('send',{to:peer,text:t},r=>r&&r.error&&alert(r.error));$('tx').value=''};
+$('snd').onclick=sendMsg;$('tx').onkeydown=e=>e.key==='Enter'&&sendMsg();
+const sendRich=(kind,v)=>{if(!peer)return;S.emit('sendrich',{to:peer,kind,v},r=>{if(r&&r.error)r.pro?showAd(r.error):alert(r.error);else $('pan').style.display='none'})};
+function panel(k){const p=$('pan');if(p.dataset.k===k&&p.style.display==='block'){p.style.display='none';return}p.dataset.k=k;p.style.display='block';
+ if(k==='st'){p.innerHTML=FREE.map(x=>`<span class="sk" data-v="${x}">${x}</span>`).join('')+'<hr style="border-color:#2c2358">'+PRO.map(x=>`<span class="sk pro" data-v="${x}">${x}${ME.premium?'':'<i>🔒</i>'}</span>`).join('');
+  p.querySelectorAll('.sk').forEach(e=>e.onclick=()=>sendRich('sticker',e.dataset.v))}
+ else{p.innerHTML=(ME.premium?'<input id="gq" placeholder="جستجوی GIF">':'<div class="mut">GIFهای پرطرفدار (جستجو ویژه‌ی پرمیوم است)</div>')+'<div id="gg"></div>';
+  const ld=()=>S.emit('gifs',($('gq')||{}).value||'',r=>{$('gg').innerHTML=r.error?`<div class="err">${esc(r.error)}</div>`:r.gifs.map(u=>`<img src="${u}" alt="GIF">`).join('');$('gg').querySelectorAll('img').forEach(i=>i.onclick=()=>sendRich('gif',i.src))});
+  ld();if($('gq'))$('gq').onchange=ld}}
+const mediaEl=p=>{let e;if(p.type==='photo'){e=new Image();e.src=p.url;e.loading='lazy'}else if(p.type==='voice'){e=document.createElement('audio');e.controls=true;e.src=p.url}
+ else{e=document.createElement('video');e.controls=true;e.playsInline=true;e.src=p.url;if(p.type==='vnote')e.style.cssText='width:200px;height:200px;border-radius:50%;object-fit:cover'}return e};
+async function upload(blob,kind){if(!peer)return;const r=await fetch('/api/upload',{method:'POST',headers:{Authorization:'Bearer '+cur,'Content-Type':blob.type||'application/octet-stream','x-kind':kind},body:blob});
+ const j=await r.json().catch(()=>({}));if(!r.ok)return j.pro?showAd(j.error):alert(j.error||'ارسال فایل ناموفق بود');sendRich('media',{url:j.url})}
+$('att').onclick=()=>$('fi').click();$('fi').onchange=()=>{const f=$('fi').files[0];$('fi').value='';if(f)upload(f,f.type.startsWith('image/')?'photo':'video')};
+let rec=null;async function record(kind,btn){if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia(kind==='voice'?{audio:true}:{audio:true,video:{facingMode:'user',width:320,height:320}});
+  const ch=[],old=btn.textContent;rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);btn.textContent='⏹';
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());btn.textContent=old;const b=new Blob(ch,{type:rec.mimeType.split(';')[0]});rec=null;upload(b,kind)};
+  rec.start();setTimeout(()=>rec&&rec.state==='recording'&&rec.stop(),60000)}catch(e){alert('دسترسی به میکروفون/دوربین داده نشد')}}
+function sat(s){const a=.3086,b=.6094,c=.082;return[(1-s)*a+s,(1-s)*b,(1-s)*c,(1-s)*a,(1-s)*b+s,(1-s)*c,(1-s)*a,(1-s)*b,(1-s)*c+s]}
+const BW=[.299,.587,.114,.299,.587,.114,.299,.587,.114];
+const FILTERS=[{n:'عادی',m:[1,0,0,0,1,0,0,0,1]},{n:'سیاه‌سفید',m:BW},{n:'سپیا',pro:1,m:[.393,.769,.189,.349,.686,.168,.272,.534,.131]},{n:'گرم',pro:1,m:[1.15,.05,0,0,1.02,0,0,0,.82]},
+ {n:'سرد',pro:1,m:[.85,0,0,0,1,.1,.05,.1,1.2]},{n:'شفاف',pro:1,m:sat(1.7)},{n:'قدیمی',pro:1,m:[.7,.2,.1,.15,.75,.1,.1,.2,.6],o:18},{n:'نئون',pro:1,m:[1.2,0,.4,0,.8,.3,.5,0,1.3]},{n:'دراماتیک',pro:1,m:BW,c:1.5}];
+let cs=null,cf=0,cface='user',craf=0,cfrozen=false;
+const cmark=()=>$('cfl').querySelectorAll('button').forEach((b,i)=>b.style.borderColor=i===cf?'var(--p)':'');
+async function camStart(){camStop();cs=await navigator.mediaDevices.getUserMedia({video:{facingMode:cface,width:{ideal:960}},audio:false});$('cv').srcObject=cs;await $('cv').play()}
+function camStop(){cancelAnimationFrame(craf);if(cs)cs.getTracks().forEach(t=>t.stop());cs=null}
+function applyF(x,w,h){if(!cf)return;const f=FILTERS[cf],d=x.getImageData(0,0,w,h),p=d.data,m=f.m,o=f.o||0,k=f.c||1;
+ for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];let R=m[0]*r+m[1]*g+m[2]*b+o,G=m[3]*r+m[4]*g+m[5]*b+o,B=m[6]*r+m[7]*g+m[8]*b+o;
+  if(k!==1){R=(R-128)*k+128;G=(G-128)*k+128;B=(B-128)*k+128}p[i]=R;p[i+1]=G;p[i+2]=B}x.putImageData(d,0,0)}
+function camLoop(){cancelAnimationFrame(craf);const v=$('cv'),c=$('cc');
+ if(v.videoWidth){const w=Math.min(720,v.videoWidth),h=Math.round(w*v.videoHeight/v.videoWidth);if(c.width!==w){c.width=w;c.height=h}
+  const x=c.getContext('2d',{willReadFrequently:true});x.save();if(cface==='user'){x.translate(w,0);x.scale(-1,1)}x.drawImage(v,0,0,w,h);x.restore();applyF(x,w,h)}
+ craf=requestAnimationFrame(camLoop)}
+function camReset(){cfrozen=false;$('ccap').style.display='';$('csend').style.display='none';$('cretry').style.display='none'}
+async function camOpen(){if(!peer)return alert('اول یک گفتگو را باز کن');try{await camStart()}catch(e){return alert('دسترسی به دوربین داده نشد')}
+ camReset();$('cam').style.display='flex';
+ $('cfl').innerHTML=FILTERS.map((f,i)=>`<button class="alt" data-i="${i}" style="flex:none">${f.n}${f.pro&&!ME.premium?' 🔒':''}</button>`).join('');
+ $('cfl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const f=FILTERS[+b.dataset.i];if(f.pro&&!ME.premium){showAd('فیلتر دوربین فقط برای پرمیوم است ⭐');return}cf=+b.dataset.i;cmark()});cmark();camLoop()}
+function camClose(){camStop();camReset();$('cam').style.display='none'}
+$('camb').onclick=camOpen;$('cx').onclick=camClose;
+$('cflip').onclick=async()=>{cface=cface==='user'?'environment':'user';try{await camStart();if(!cfrozen)camLoop()}catch(e){}};
+$('ccap').onclick=()=>{cfrozen=true;cancelAnimationFrame(craf);$('ccap').style.display='none';$('csend').style.display='';$('cretry').style.display=''};
+$('cretry').onclick=()=>{camReset();camLoop()};
+$('csend').onclick=()=>$('cc').toBlob(b=>{camClose();b&&upload(b,'photo')},'image/jpeg',.88);
+$('mic').onclick=()=>record('voice',$('mic'));$('vnb').onclick=()=>record('vnote',$('vnb'));
+$('stk').onclick=()=>panel('st');$('gifb').onclick=()=>panel('gif');
+// ---- stories
+function loadStories(){S.emit('stories',l=>{const by={};l.forEach(x=>(by[x.uid]=by[x.uid]||[]).push(x));
+ $('stories').innerHTML='<button class="alt" id="sadd" style="flex:none">＋ استوری</button>'+Object.values(by).map(a=>`<div class="av ring" data-u="${a[0].uid}" title="${esc(a[0].name)}">${esc(a[0].name[0])}</div>`).join('');
+ $('sadd').onclick=addStory;$('stories').querySelectorAll('.ring').forEach(e=>e.onclick=()=>viewStory(by[e.dataset.u]))})}
+function addStory(){const t=prompt('متن استوری:');if(!t)return;const c=['#7a5cff','#ff2bd6','#0aa7b8','#e0651a','#14a86a'];
+ S.emit('story_add',{text:t,bg:c[Math.random()*5|0]},r=>{if(r.error)r.pro?showAd(r.error):alert(r.error);loadStories()})}
+function viewStory(a){let i=0;const v=$('sv');const show=()=>{if(i>=a.length){v.style.display='none';return}const x=a[i++];v.style.display='flex';v.style.background=x.bg;
+ v.innerHTML=`<div style="position:absolute;top:16px;font-size:15px">${esc(x.name)}</div><div style="padding:30px;text-align:center;max-width:90vw;word-break:break-word">${esc(x.text)}</div>`};v.onclick=show;show()}
+$('newchat').onclick=()=>{const v=prompt('آی‌دی عددی یا @یوزرنیم:');if(v)S.emit('resolve',v,u=>u?(u.kind?S.emit('join',u.id,()=>openChat(u.id,u.name)):openChat(u.id,u.name)):alert('کاربری پیدا نشد'))};
+$('prem').onclick=()=>{$('pm').style.display='block'};$('pclose').onclick=()=>{$('pm').style.display='none'};
+$('psend').onclick=()=>S.emit('premium_try',{username:$('pu').value,password:$('pp').value},r=>{$('pe').textContent=r.msg;$('pu').value=$('pp').value=''});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>S.emit('owner_new',{plan:b.dataset.p,u:$('nu').value,p:$('np').value},a=>{$('newacc').textContent=a.error||`username: ${a.username}\npassword: ${a.password}\nplan: ${a.plan}`;$('nu').value=$('np').value=''}));
+$('opanel').insertBefore($('ownbox'),$('oclose'));
+$('obtn').onclick=()=>$('opanel').style.display='block';$('oclose').onclick=()=>$('opanel').style.display='none';
+$('amk').onclick=()=>S.emit('owner_account',{phone:$('ap').value,name:$('an').value,plan:$('apl').value},r=>{$('amr').textContent=r.error||`✅ ساخته شد. آی‌دی عددی: ${r.id}. با همین شماره و کد پیامک وارد می‌شود.`;if(r.ok)$('ap').value=$('an').value=''});
+function showProfile(id){if(id===4455){$('otick').innerHTML=TICK;$('ownp').style.display='block';return}
+const own=id===ME.id,u=own?ME:PEERS[id]||{id,name:'کاربر'},pr=$('prof');
+ const plan=own?(ME.premium?'⭐ پرمیوم'+(ME.premium_until===-1?' (نامحدود)':ME.premium_until>Date.now()?' تا '+new Date(ME.premium_until).toLocaleDateString('fa-IR'):''):'حساب عادی'):(u.premium?'⭐ پرمیوم':'');
+ pr.innerHTML=`<div class="av" style="width:64px;height:64px;font-size:28px;margin:auto">${esc(u.name[0])}</div><h1 style="font-size:26px;text-align:center">${nm(u)}</h1><div class="mut" style="text-align:center">ID ${u.id}</div>${u.username?`<div class="mut" style="text-align:center">@${esc(u.username)}</div>`:''}${u.kind?`<div class="mut" style="text-align:center">${u.kind==='group'?'گروه':'کانال'} • ${u.count} عضو</div>`:''}${plan?`<div style="text-align:center;margin-top:8px">${plan}</div>`:''}${u.id===4455?'<div class="mut" style="text-align:center;margin-top:8px">👑 مالک Nova — فقط از طریق چت</div>':''}<button class="full" id="pmsg">💬 پیام</button><button class="full alt" id="pcl">بستن</button>`;
+ pr.style.display='block';$('pcl').onclick=()=>pr.style.display='none';$('pmsg').onclick=()=>{pr.style.display='none';openChat(id,u.name)}}
+$('ownb').onclick=()=>$('ownp').style.display='none';$('ownmsg').onclick=()=>{$('ownp').style.display='none';openChat(4455,'Nova')};
+$('peer').style.cursor='pointer';$('peer').onclick=()=>peer&&showProfile(peer);$('myname').style.cursor='pointer';$('myname').onclick=()=>ME&&showProfile(ME.id);
+const THEMES={neon:['#ff2bd6','#20f0ff','#7a5cff','#07050f','rgba(14,9,30,.72)','#0c0820','#1a1340'],ocean:['#2b8cff','#20ffd0','#4a5cff','#040b16','rgba(6,16,34,.72)','#071428','#0f2140'],
+ sunset:['#ff6a2b','#ffd84a','#ff2b6a','#120808','rgba(32,12,14,.72)','#1d0c0e','#2e1416'],emerald:['#19e68c','#20f0ff','#2b8cff','#04110c','rgba(6,26,20,.72)','#08201a','#0f3028'],
+ aurora:['#7cffcb','#74b9ff','#a29bfe','#06101c','rgba(8,18,36,.72)','#0a1a30','#12294a'],rose:['#ff5c8a','#ffb3c7','#c44dff','#14060c','rgba(34,10,20,.72)','#220c16','#361424'],
+ gold:['#ffd84a','#ff9a2b','#ff2b6a','#100c04','rgba(30,22,6,.72)','#1c1608','#2e230c'],mono:['#e8e8f0','#9aa0b4','#6c7390','#08080b','rgba(18,18,24,.74)','#101015','#1c1c24']};
+const PROT=['sunset','emerald','aurora','rose','gold','mono'],TN={neon:'نئونی',ocean:'اقیانوس',sunset:'غروب ⭐',emerald:'زمرد ⭐',aurora:'شفق ⭐',rose:'رز ⭐',gold:'طلایی ⭐',mono:'مونو ⭐'};
+$('sth').innerHTML=Object.keys(THEMES).map(k=>`<option value="${k}">تم ${TN[k]}</option>`).join('');
+const FREE_RX=['👍','❤️','😂','🔥'],PRO_RX=['😍','🤩','👏','🎉','😮','😢','🙏','💯','🤯','🥳','💎','🚀'];
+function drawRx(rb,l){rb.innerHTML=l.map(x=>`<span>${x.e} ${x.c}</span>`).join('')}
+function pickRx(mid,d){const p=$('rxp');p.innerHTML=FREE_RX.map(x=>`<b data-e="${x}">${x}</b>`).join('')+PRO_RX.map(x=>`<b data-e="${x}">${x}${ME.premium?'':'<i>🔒</i>'}</b>`).join('');
+ const r=d.getBoundingClientRect();p.style.display='flex';p.style.top=Math.max(8,r.top-48)+'px';p.style.left=Math.min(innerWidth-270,Math.max(8,r.left))+'px';
+ p.querySelectorAll('b').forEach(b=>b.onclick=()=>{p.style.display='none';S.emit('react',{mid,emoji:b.dataset.e},x=>x&&x.error&&(x.pro?showAd(x.error):alert(x.error)))})}
+document.addEventListener('click',e=>{if(!e.target.closest('#rxp'))$('rxp').style.display='none'});
+const mk=kind=>{const n=prompt(kind==='group'?'نام گروه:':'نام کانال:');if(!n)return;const u=prompt('یوزرنیم (اختیاری، مثل mygroup):')||'';S.emit('create_conv',{kind,name:n,username:u},r=>{if(r.error)return alert(r.error);loadChats();openChat(r.id,r.name)})};
+$('mkc').onclick=()=>mk('channel');$('mkg').onclick=()=>mk('group');
+$('tgb').onclick=async()=>{$('le').textContent='';try{const j=await post('/api/tg/start',{});window.open(j.link,'_blank');
+ $('tgn').innerHTML=`<a href="${j.link}" target="_blank" style="color:var(--c)">باز کردن ربات تلگرام</a> ← Start و بعد «ارسال شماره‌ی من» را بزن؛ اینجا منتظر می‌مانم…`;
+ const iv=setInterval(async()=>{try{const r=await fetch('/api/tg/poll?token='+j.token),d=await r.json();if(d.wait)return;clearInterval(iv);$('tgn').textContent='';if(!r.ok){$('le').textContent=d.error;return}start(d.token)}catch(e){}},2000);setTimeout(()=>clearInterval(iv),6e5)}catch(e){$('le').textContent=e}};
+$('proh').onclick=()=>$('pron').style.display='block';
+let PR={};try{PR=JSON.parse(localStorage.np||'{}')}catch(e){}
+function applyPrefs(){const th=(PROT.includes(PR.theme)&&ME&&!ME.premium)?'neon':PR.theme,t=THEMES[th]||THEMES.neon,r=document.documentElement;['--p','--c','--v','--bg','--glass','--inp','--bub'].forEach((k,i)=>r.style.setProperty(k,t[i]));r.dataset.size=PR.size||'m';r.dataset.shape=PR.shape||'';r.dataset.font=PR.font||'';window.setBg&&setBg(t[0],t[1],t[2])}
+$('setb').onclick=()=>{$('su').value=ME.username?'@'+ME.username:'';$('sue').textContent='';$('sh').checked=!!ME.hide;$('shs').textContent=ME.via==='phone'?'مخفی کردن شماره تلفن همراه':'مخفی کردن اکانت گوگل';
+ $('sth').value=PR.theme||'neon';$('ssz').value=PR.size||'m';$('ssh').value=PR.shape||'';$('sfo').value=PR.font||'';$('set').style.display='block'};
+$('scl').onclick=()=>$('set').style.display='none';$('scr').onclick=()=>{$('set').style.display='none';openChat(4455,'Nova')};
+$('sus').onclick=()=>S.emit('set_username',$('su').value,r=>{$('sue').style.color=r.error?'':'#4dffb0';$('sue').textContent=r.error||'✅ ذخیره شد'});
+$('sh').onchange=()=>S.emit('set_hide',$('sh').checked);
+[['sth','theme'],['ssz','size'],['ssh','shape'],['sfo','font']].forEach(([i,k])=>$(i).onchange=()=>{if(k==='theme'&&PROT.includes($(i).value)&&!ME.premium){showAd('تم‌های ویژه فقط برای پرمیوم است ⭐');$(i).value=PR.theme||'neon';return}PR[k]=$(i).value;localStorage.np=JSON.stringify(PR);applyPrefs()});
+applyPrefs();
+$('rbtn').onclick=()=>$('rf').click();
+$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f)return;const r=await fetch('/api/upload',{method:'POST',headers:{Authorization:'Bearer '+cur,'Content-Type':f.type,'x-kind':'photo'},body:f}),j=await r.json().catch(()=>({}));
+ if(!r.ok)return $('pe').textContent=j.error||'ارسال عکس ناموفق بود';S.emit('send_receipt',{url:j.url,plan:$('rpl').value},x=>$('pe').textContent=x.error||'✅ فیش برای Nova فرستاده شد.')};
+$('ago').onclick=()=>S.emit('admin_user',$('au').value,t=>{if(!t){$('ainfo').textContent='پیدا نشد';$('aact').innerHTML='';return}
+ const d=x=>x===-1?'نامحدود':x>Date.now()?new Date(x).toLocaleDateString('fa-IR'):'—';
+ $('ainfo').textContent=`${t.name} (${t.id}) ${t.online?'🟢 آنلاین':'⚪ آفلاین'}\nشماره: ${t.hidden?'🔒 مخفی':t.phone||'—'} | ایمیل: ${t.hidden?'🔒 مخفی':t.email||'—'}${t.username?' | @'+t.username:''}\nپرمیوم: ${t.premium?'بله، تا '+d(t.until):'خیر'}${t.prev?' (قبل از عادی‌سازی: '+d(t.prev)+')':''}\nمسدود: ${t.banned?'بله':'خیر'}\nخطاهای اخیر: ${t.errors.length?t.errors.map(e=>e.msg).join(' | '):'—'}`;
+ $('aact').innerHTML=[['downgrade','↩️ عادی‌سازی'],['restore','⭐ بازگردانی پرمیوم'],['logout','خروج اجباری'],['unban','رفع بن']].map(x=>`<button class="alt" data-a="${x[0]}">${x[1]}</button>`).join('')+'<button class="alt" id="amsg">✉️ پیام پشتیبانی</button>';
+ $('aact').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>S.emit('admin_set',{id:t.id,act:b.dataset.a},r=>alert(r.ok?'انجام شد':'ناموفق')));
+ $('amsg').onclick=()=>{const x=prompt('متن پیام پشتیبانی:');if(x)S.emit('admin_msg',{id:t.id,text:x},()=>alert('ارسال شد'))}});
+addEventListener('error',e=>S&&ME&&S.emit('client_error',String(e.message||'error')));addEventListener('unhandledrejection',e=>S&&ME&&S.emit('client_error',String(e.reason||'rejection')));
+const quick=async(u,b)=>{$('le').textContent='';try{start((await post(u,b)).token)}catch(e){$('le').textContent=e}};
+$('guest').onclick=()=>quick('/api/guest',{});$('trs').onclick=()=>$('trb').style.display='block';$('trg').onclick=()=>quick('/api/trial',{phone:$('trp').value,username:$('tru').value});
+$('find').onclick=()=>{const v=prompt('آی‌دی عددی یا @یوزرنیم دوستت:');if(v)S.emit('resolve',v,u=>{if(!u)return alert('کاربری پیدا نشد');PEERS[u.id]=u;u.kind?S.emit('join',u.id,()=>openChat(u.id,u.name)):openChat(u.id,u.name)})};
+$('oshow').onclick=()=>$('obox').style.display='block';
+$('ogo').onclick=async()=>{try{const j=await post('/api/owner-login',{username:$('ou').value,password:$('op').value});$('op').value='';start(j.token)}catch(e){$('le').textContent=e}};
+$('bkp').onclick=async()=>{const r=await fetch('/api/owner/backup',{headers:{Authorization:'Bearer '+cur}});if(!r.ok)return alert('بک‌آپی پیدا نشد');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='nova-backup.db';a.click()};
+if(cur)start(cur);
+</script></body></html>
